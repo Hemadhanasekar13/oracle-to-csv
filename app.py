@@ -6,6 +6,32 @@ st.set_page_config(page_title="Oracle → CSV Export PoC", layout="centered")
 
 st.title("Oracle to CSV Export (PoC Demo)")
 
+st.info("Tip: If you don't have Oracle access, use Demo Mode below.")
+
+# --- Demo Mode ---
+if st.button("Use Demo Data (No Oracle Required)"):
+    demo_data = {
+        "EMP_ID": [101, 102, 103],
+        "NAME": ["Alice", "Bob", "Charlie"],
+        "DEPARTMENT": ["IT", "Finance", "HR"],
+        "SALARY": [60000, 55000, 58000],
+    }
+    df_demo = pd.DataFrame(demo_data)
+
+    st.success("Demo data loaded!")
+    st.dataframe(df_demo)
+
+    csv = df_demo.to_csv(index=False).encode("utf-8")
+    st.download_button(
+        label="Download Demo CSV",
+        data=csv,
+        file_name="demo_employees.csv",
+        mime="text/csv"
+    )
+
+st.divider()
+
+# --- Real Oracle Form ---
 with st.form("db_form"):
     st.subheader("Oracle Connection")
     username = st.text_input("Username")
@@ -31,6 +57,7 @@ if submit:
         conn.close()
 
         st.success(f"Exported {len(df)} rows successfully!")
+        st.dataframe(df.head())
 
         csv = df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -41,4 +68,4 @@ if submit:
         )
 
     except Exception as e:
-        st.error(f"Error: {e}")                  
+        st.error(f"Error: {e}")
